@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleepanda | Sleep journeys in China</title>
+<meta name="description" content="Sleepanda takes twelve guests at a time to the hills of China for ten nights of Chinese medicine, tea and measured sleep.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Hanken+Grotesk:wght@300;400&family=Noto+Serif+SC:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#000;
+  --gold:#ccbe8c;
+  --bone:#d9d6ce;
+  --ink:#16130d;
+  --white:#fff;
+  --mist:rgba(255,255,255,.72);
+  --serif:"Cormorant","Didot","Bodoni 72","Times New Roman",serif;
+  --sans:"Hanken Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --han:"Noto Serif SC","Songti SC",serif;
+  --ease:cubic-bezier(.22,.61,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--black);color:var(--white);overflow:hidden}
+body{font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--gold);outline-offset:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* background film */
+.bg{position:fixed;inset:0;z-index:0;background:#000}
+.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s var(--ease)}
+.bg video.on{opacity:1}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;transition:background 1.2s var(--ease);
+  background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.18) 45%,rgba(0,0,0,.5))}
+body[data-kind="chapter"] .veil,body[data-kind="page"] .veil{
+  background:linear-gradient(180deg,rgba(0,0,0,.58),rgba(8,5,2,.72) 50%,rgba(6,4,2,.92))}
+
+/* header */
+.top{position:fixed;left:0;right:0;top:0;z-index:30;height:104px;pointer-events:none}
+.logo{position:absolute;left:50%;top:26px;transform:translateX(-50%);text-align:center;pointer-events:auto;transition:opacity .6s var(--ease)}
+.logo b{display:block;font-family:var(--sans);font-weight:300;font-size:25px;letter-spacing:.42em;margin-right:-.42em;line-height:1}
+.logo i{display:block;margin-top:9px;font-style:normal;font-size:8.5px;letter-spacing:.34em;margin-right:-.34em;text-transform:uppercase;opacity:.85}
+.logo em{display:block;margin-top:5px;font-family:var(--serif);font-style:italic;font-size:19px;line-height:1}
+body.scrolled .logo{opacity:0;pointer-events:none}
+.menu-btn{position:absolute;right:28px;top:24px;height:44px;display:flex;align-items:center;gap:22px;pointer-events:auto;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.menu-btn span.bars{display:block;width:30px;height:11px;border-top:1.5px solid #fff;border-bottom:1.5px solid #fff}
+
+/* side panel */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .6s var(--ease),visibility 0s .6s}
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(540px,100%);background:var(--bone);color:var(--ink);transform:translateX(100%);visibility:hidden;transition:transform .7s var(--ease),visibility 0s .7s;display:flex;flex-direction:column;padding:44px 34px 30px}
+body.menu-open .scrim{opacity:1;visibility:visible;transition-delay:0s}
+body.menu-open .panel{transform:none;visibility:visible;transition-delay:0s}
+.panel .logo{position:static;transform:none;margin:0 auto;opacity:1!important;pointer-events:auto!important}
+.panel .close{position:absolute;right:26px;top:22px;width:44px;height:44px}
+.panel .close::before,.panel .close::after{content:"";position:absolute;left:8px;right:8px;top:21px;border-top:1.5px solid var(--ink);transform:rotate(45deg)}
+.panel .close::after{transform:rotate(-45deg)}
+.panel nav{margin:auto 0;padding:30px 0}
+.panel nav a{display:block;font-family:var(--serif);font-weight:400;font-size:21px;text-transform:uppercase;letter-spacing:.01em;line-height:1.75;position:relative;width:max-content}
+.panel nav a[aria-current="page"]{font-style:italic}
+.panel nav a[aria-current="page"]::before{content:"";position:absolute;left:-34px;top:.38em;bottom:.38em;border-left:4px solid var(--ink)}
+.panel nav a:hover{font-style:italic}
+.panel footer{border-top:1px solid rgba(22,19,13,.28);padding-top:16px;font-size:11px;line-height:1.5;max-width:44em}
+
+/* views */
+.view{position:fixed;inset:0;z-index:10;overflow-y:auto;overflow-x:hidden;opacity:0;visibility:hidden;transition:opacity .7s var(--ease),visibility 0s .7s;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
+.view.on{opacity:1;visibility:visible;transition-delay:.25s,0s}
+
+/* home dial */
+#home{overflow:hidden;display:grid;place-items:center}
+.dial{--d:min(59vh,74vw);position:relative;width:var(--d);height:var(--d);margin-top:36px}
+.dial .ring{position:absolute;inset:0;border:1px solid rgba(255,255,255,.34);border-radius:50%}
+.dial a.pt{position:absolute;display:flex;align-items:center;gap:20px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.dial a.pt::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;flex:none;transition:transform .5s var(--ease),background .5s}
+.dial a.pt:hover::before,.dial a.pt:focus-visible::before{transform:scale(1.9);background:var(--gold)}
+.dial a.pt span{transition:color .5s,letter-spacing .5s var(--ease)}
+.dial a.pt:hover span{color:var(--gold);letter-spacing:.16em}
+.pt.n{left:50%;top:0;transform:translate(-50%,-100%) translateY(4.5px);flex-direction:column-reverse}
+.pt.s{left:50%;bottom:0;transform:translate(-50%,100%) translateY(-4.5px);flex-direction:column}
+.pt.e{top:50%;right:0;transform:translate(100%,-50%) translateX(-4.5px)}
+.pt.w{top:50%;left:0;transform:translate(-100%,-50%) translateX(4.5px);flex-direction:row-reverse}
+.pt.e span{writing-mode:vertical-rl}
+.pt.w span{writing-mode:vertical-rl;transform:rotate(180deg)}
+.word{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--serif);font-weight:300;text-transform:uppercase;pointer-events:none}
+.word .row{display:grid;grid-template-columns:1fr 1fr;width:calc(var(--d)*.6);font-size:calc(var(--d)*.36);line-height:.86;text-align:center}
+.word .mid{display:flex;align-items:center;gap:14px;width:calc(var(--d)*.56);margin:calc(var(--d)*.012) 0 calc(var(--d)*.03);font-family:var(--han);font-size:13px;letter-spacing:.12em}
+.word .mid::before,.word .mid::after{content:"";flex:1;border-top:1px solid rgba(255,255,255,.4)}
+.home-line{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:12px;letter-spacing:.04em;color:var(--mist)}
+.intro .word .row span,.intro .word .mid,.intro .dial .ring,.intro .dial a.pt{animation:rise 1.6s var(--ease) both}
+.intro .word .row span:nth-child(2){animation-delay:.12s}
+.intro .word .row + .mid + .row span:nth-child(1){animation-delay:.24s}
+.intro .word .row + .mid + .row span:nth-child(2){animation-delay:.36s}
+.intro .dial .ring{animation-name:ringin;animation-delay:.5s}
+.intro .word .mid{animation-delay:.7s}
+.intro .dial a.pt{animation-name:fade;animation-delay:1.1s}
+@keyframes rise{from{opacity:0;transform:translateY(.22em)}to{opacity:1;transform:none}}
+@keyframes ringin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* chapter */
+.badge{position:absolute;left:50%;top:112px;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;font-size:10px;letter-spacing:.06em;text-transform:uppercase;z-index:2;transition:background .4s}
+.badge:hover{background:rgba(204,190,140,.4)}
+.hero{position:relative;min-height:82vh;display:flex;align-items:flex-end;justify-content:center;padding:230px 6vw 0}
+.title{font-family:var(--serif);font-weight:300;color:var(--gold);font-size:clamp(52px,9.6vw,152px);line-height:.98;text-transform:uppercase;letter-spacing:-.005em;display:grid;justify-items:start;width:max-content;max-width:100%}
+.title .b{font-style:italic;text-transform:none;justify-self:center;margin-left:1.2em}
+.title .c{justify-self:end;margin-right:-.9em}
+.collage{position:relative;height:calc(43vw*1.15 + 26vw*.5);margin-top:34px}
+.m{position:absolute;overflow:hidden;background:#0c0a07;will-change:transform}
+.m video,.m img{display:block;width:100%;height:100%;object-fit:cover}
+.collage .m.a{left:43.5vw;width:42.5vw;top:0;aspect-ratio:1/1.15}
+.collage .m.b{left:14vw;width:39vw;top:calc(43vw*.8);aspect-ratio:3/2;z-index:2}
+.say{padding:16vh 6vw 0 4.6vw}
+.say p{max-width:23.5em;font-size:clamp(17px,1.72vw,24px);line-height:1.34;letter-spacing:.02em;color:var(--mist)}
+.say p + p{margin-top:1.1em}
+.sub{font-family:var(--serif);font-weight:300;color:var(--gold);text-transform:uppercase;font-size:clamp(40px,6.2vw,96px);line-height:1;padding:30vh 6vw 0 15.5vw;display:grid;justify-items:start;width:max-content;max-width:100%}
+.sub .b{font-style:italic;text-transform:none;margin-left:1.5em}
+.sub .c{margin-left:.6em}
+.pair{position:relative;height:42vw;margin-top:14vh}
+.pair .m.c{left:14.5vw;width:22vw;top:6vw;aspect-ratio:4/5}
+.pair .m.d{left:40.5vw;width:44vw;top:0;aspect-ratio:3/2}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4vw;padding:14vh 14.5vw 0}
+.strip .m{position:relative;aspect-ratio:3/4}
+.facts{padding:20vh 6vw 0 4.6vw;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:34px 5vw;max-width:1180px}
+.facts dt{font-family:var(--serif);font-size:clamp(26px,2.5vw,36px);font-weight:300;color:var(--gold);line-height:1.1}
+.facts dd{margin-top:8px;font-size:14px;line-height:1.5;color:var(--mist);max-width:22em}
+.next{display:grid;place-items:center;padding:22vh 0 16vh}
+.next a{width:min(58vh,74vw);aspect-ratio:1;border:1px solid rgba(255,255,255,.32);border-radius:50%;display:grid;place-items:center;text-align:center;transition:border-color .6s,transform .9s var(--ease)}
+.next a span{font-family:var(--serif);font-weight:300;color:var(--gold);text-transform:uppercase;font-size:clamp(26px,3.4vw,46px);line-height:1.15;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.next a:hover{border-color:var(--gold);transform:scale(1.04)}
+.small{padding:0 6vw 34px;font-size:11px;line-height:1.5;color:rgba(255,255,255,.55);max-width:70em}
+
+/* pages */
+.page-body{padding:0 6vw 0 4.6vw}
+.lede{max-width:25em;font-size:clamp(17px,1.72vw,24px);line-height:1.34;letter-spacing:.02em;color:var(--mist);padding-top:14vh}
+.rows{margin-top:16vh;border-top:1px solid rgba(204,190,140,.4);max-width:1180px}
+.rows > li{list-style:none;display:grid;grid-template-columns:minmax(170px,1.1fr) 2fr minmax(140px,.8fr);gap:20px 4vw;align-items:baseline;padding:30px 0;border-bottom:1px solid rgba(204,190,140,.4)}
+.rows h3{font-family:var(--serif);font-weight:300;font-size:clamp(28px,3.2vw,44px);text-transform:uppercase;color:var(--gold);line-height:1}
+.rows p{font-size:15px;line-height:1.55;color:var(--mist);max-width:36em}
+.rows .price{font-family:var(--serif);font-size:22px;color:var(--white);text-align:right}
+.h2{font-family:var(--serif);font-weight:300;color:var(--gold);text-transform:uppercase;font-size:clamp(34px,5vw,76px);line-height:1;padding-top:26vh}
+.h2 em{text-transform:none}
+.watches{margin-top:8vh;max-width:1180px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 4vw}
+.watches li{list-style:none;display:grid;grid-template-columns:2.2em 5.6em 1fr;gap:10px;align-items:baseline;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.16);font-size:15px;color:var(--mist)}
+.watches li b{font-family:var(--han);font-weight:300;font-size:21px;color:var(--gold)}
+.watches li i{font-style:normal;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.55)}
+form{margin-top:12vh;max-width:760px;display:grid;grid-template-columns:1fr 1fr;gap:34px 4vw}
+form label{display:block;font-size:13px;color:var(--mist)}
+form .wide{grid-column:1/-1}
+form input,form select,form textarea{display:block;width:100%;margin-top:8px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.45);border-radius:0;color:#fff;font:300 18px/1.4 var(--sans);padding:8px 0}
+form select option{color:#000}
+form textarea{min-height:110px;resize:vertical}
+form input:focus,form select:focus,form textarea:focus{outline:0;border-bottom-color:var(--gold)}
+.send{justify-self:start;font-family:var(--serif);font-size:26px;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--gold);padding-bottom:4px}
+.send:hover{color:#fff;border-color:#fff}
+.note{grid-column:1/-1;font-size:14px;line-height:1.5;color:var(--gold);min-height:1.5em}
+
+@media (max-width:760px){
+  .top{height:84px}
+  .logo{top:20px}.logo b{font-size:19px}.logo em{font-size:16px}
+  .menu-btn{right:16px;top:14px;gap:12px}.menu-btn .lbl{display:none}
+  .dial{--d:min(52vh,66vw)}
+  .dial a.pt{font-size:11px;gap:12px}
+  .badge{top:96px}
+  .hero{min-height:74vh;padding-top:190px}
+  .title .c{margin-right:0}.title .b{margin-left:.6em}
+  .collage{height:auto;margin-top:40px;padding:0 6vw}
+  .collage .m,.pair .m{position:relative;left:auto!important;top:auto!important;width:100%!important;transform:none!important}
+  .collage .m.b{width:78%!important;margin:-12vw 0 0 auto}
+  .say{padding:10vh 6vw 0}
+  .sub{padding:16vh 6vw 0}
+  .pair{height:auto;padding:0 6vw;margin-top:8vh;display:grid;grid-template-columns:2fr 3fr;gap:4vw;align-items:end}
+  .strip{padding:8vh 6vw 0;gap:3vw}
+  .facts{padding:12vh 6vw 0}
+  .page-body{padding:0 6vw}
+  .rows > li{grid-template-columns:1fr}.rows .price{text-align:left}
+  form{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body data-kind="home" class="intro">
+
+<div class="bg" id="bg" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="logo" href="#home" aria-label="Sleepanda, home"><b>SLEEPANDA</b><i>Sleep journeys in China</i><em>Rested</em></a>
+  <button class="menu-btn" id="open" aria-haspopup="dialog" aria-controls="panel" aria-expanded="false"><span class="lbl">Menu</span><span class="bars" aria-hidden="true"></span><span class="sr">Open menu</span></button>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Menu">
+  <button class="close" id="close" aria-label="Close menu"></button>
+  <a class="logo" href="#home"><b>SLEEPANDA</b><i>Sleep journeys in China</i><em>Rested</em></a>
+  <nav id="nav">
+    <a href="#home">Home</a>
+    <a href="#arrive">Arrive</a>
+    <a href="#restore">Restore</a>
+    <a href="#still">Still</a>
+    <a href="#sleep">Sleep</a>
+    <a href="#journeys">Journeys</a>
+    <a href="#enquire">Enquire</a>
+  </nav>
+  <footer>Sleepanda journeys are wellness programmes. They do not diagnose or treat disease and are not a substitute for care from your own doctor.</footer>
+</aside>
+
+<main>
+  <section class="view" id="home" data-kind="home" data-bg="home" aria-label="Home">
+    <h1 class="sr">Sleepanda. Go to China and get your sleep back.</h1>
+    <div class="dial">
+      <div class="ring"></div>
+      <div class="word" aria-hidden="true">
+        <div class="row"><span>R</span><span>E</span></div>
+        <div class="mid">子 / 午</div>
+        <div class="row"><span>S</span><span>T</span></div>
+      </div>
+      <a class="pt n" href="#arrive" data-peek="bg-arrive"><span>Arrive</span></a>
+      <a class="pt e" href="#restore" data-peek="bg-restore"><span>Restore</span></a>
+      <a class="pt s" href="#still" data-peek="bg-still"><span>Still</span></a>
+      <a class="pt w" href="#sleep" data-peek="bg-sleep"><span>Sleep</span></a>
+    </div>
+    <p class="home-line">Go to China and get your sleep back.</p>
+  </section>
+  <!-- chapter and page views are rendered below from the content script -->
+</main>
+
+<script>
+/* ---------- content ---------- */
+const CHAPTERS = [
+  { id:'arrive', bg:'bg-arrive', t:['Arrive','in old','China'],
+    a:'lantern', b:'bells',
+    p1:['You land in Hangzhou or Chengdu and we take it from there. A host meets you at the gate. Your phone, payments and connection are sorted before you reach the car.',
+        'Two hours later you are in the hills, in a house we have taken whole for no more than twelve guests.'],
+    s:['Keep','to temple','time'],
+    p2:['Days here run on the twelve watches, the two-hour divisions Chinese physicians have kept for two thousand years. Bells mark them. Lanterns come on at dusk and screens go dark at nine.',
+        'By the third day the clock on your wrist matters less than the bell in the courtyard.'],
+    c:'wheels', d:'windbell',
+    facts:[['Jiangnan','Hangzhou and the bamboo hills of Moganshan.'],['Sichuan','Mount Qingcheng, a Taoist mountain, then Chengdu.'],['Hainan','The winter journey, in the warm south.']],
+    next:['restore','Go on to','Restore'] },
+  { id:'restore', bg:'bg-restore', t:['Restore','by practised','hands'],
+    a:'acupuncture', b:'herbs',
+    p1:['On the first morning a physician of Chinese medicine reads your pulse and tongue, asks how you sleep, and writes a plan for you alone.',
+        'Acupuncture falls between nine and eleven, where the method places it. Tui na, cupping, moxibustion and warm-stone work follow through the week.'],
+    s:['Measure','every','night'],
+    p2:['We ask for evidence of ourselves. You wear a sleep tracker for fourteen days before you fly and every night you are with us, so any change is on record and not only a feeling.',
+        'Herbs are prescribed one guest at a time, dispensed by licensed partners, and checked against any medicine you already take.'],
+    c:'hotstone.jpg', d:'cupping',
+    strip:['bamboo.jpg','scalp','massage.jpg'],
+    facts:[['Eight people','Physicians, therapists, a sleep coach and your host look after each group.'],['Fourteen days before','Your baseline sleep is recorded at home before you travel.'],['Ninety days after','Your physician and coach stay in touch once you are back.']],
+    next:['still','Go on to','Still'] },
+  { id:'still', bg:'bg-still', t:['Still','the racing','mind'],
+    a:'teaceremony', b:'incense',
+    p1:['Afternoons belong to tea. A tea master pours the same leaf six times and asks you to notice how it changes.',
+        'Nothing else is scheduled for that hour.'],
+    s:['End','the day','early'],
+    p2:['A light supper before seven. A foot bath with mugwort while someone plays the guqin. Incense, a few lines of calligraphy if you like.',
+        'Lights go out in the hour of the pig, between nine and eleven.'],
+    c:'quiet', d:'home',
+    facts:[['One to three','Tea, calligraphy, a garden or a temple. One thing, slowly.'],['Three to five','A walk under trees, at the pace of the slowest guest.'],['Seven to nine','Warm water, strings, and no screens.']],
+    next:['sleep','Go on to','Sleep'] },
+  { id:'sleep', bg:'bg-sleep', t:['Sleep','the whole','night'],
+    a:'sleeper', b:'together',
+    p1:['The deep hours, eleven to three, are what the whole day has been arranged around.',
+        'Rooms are dark, cool and silent. Nobody knocks.'],
+    s:['Keep','what you','learn'],
+    p2:['You go home with three things. Your own sleep data. A daily rhythm you have practised for ten days. And an experience you could only have had in China.',
+        'Your physician and coach follow up for ninety days, because one good week is not the point.'],
+    c:'waking', d:'field.jpg',
+    facts:[['Ten nights','Long enough for a new rhythm to settle.'],['Twelve guests','At most, in a house that is ours alone.'],['From 2028','First departures from the United Kingdom and German-speaking Europe.']],
+    next:['journeys','See the','journeys'] }
+];
+const WATCHES = [
+  ['卯','05–07','Morning light and gentle movement'],['辰','07–09','A warm breakfast'],
+  ['巳','09–11','Acupuncture and consultation'],['午','11–13','Lunch and a short rest'],
+  ['未','13–15','Tea and culture'],['申','15–17','A walk in the forest'],
+  ['酉','17–19','A light supper'],['戌','19–21','Foot bath and guqin'],
+  ['亥','21–23','Lights out'],['子','23–01','Deep sleep'],
+  ['丑','01–03','Deep sleep'],['寅','03–05','The hour before dawn']
+];
+// Enquiries open the visitor's mail app addressed to this inbox. Replace with the real address,
+// or set FORM_ENDPOINT to a form backend URL to post there instead.
+const CONTACT_EMAIL = 'hello@sleepanda.com';
+const FORM_ENDPOINT = '';
+
+/* ---------- rendering ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const media = (name, cls, speed) => {
+  const s = speed ? ` data-speed="${speed}"` : '';
+  if (name.endsWith('.jpg')) return `<figure class="m ${cls}"${s}><img src="assets/${name}" alt="" loading="lazy"></figure>`;
+  return `<figure class="m ${cls}"${s}><video muted loop playsinline preload="none" poster="assets/${name}.poster.jpg" data-src="assets/${name}.mp4"></video></figure>`;
+};
+const paras = a => a.map(p => `<p>${p}</p>`).join('');
+const three = (cls, t) => `<span class="a">${t[0]}</span><span class="b">${t[1]}</span><span class="c">${t[2]}</span>`;
+const main = document.querySelector('main');
+
+CHAPTERS.forEach(c => {
+  main.insertAdjacentHTML('beforeend', `
+  <section class="view" id="${c.id}" data-kind="chapter" data-bg="${c.bg}" aria-label="${c.t.join(' ')}">
+    <a class="badge" href="#home" aria-label="Back to the dial">${c.id}</a>
+    <div class="hero"><h1 class="title">${three('', c.t)}</h1></div>
+    <div class="collage">${media(c.a,'a','.08')}${media(c.b,'b','-.1')}</div>
+    <div class="say">${paras(c.p1)}</div>
+    <h2 class="sub">${three('', c.s)}</h2>
+    <div class="say" style="padding-top:8vh">${paras(c.p2)}</div>
+    <div class="pair">${media(c.c,'c','-.07')}${media(c.d,'d','.06')}</div>
+    ${c.strip ? `<div class="strip">${c.strip.map(n => media(n,'')).join('')}</div>` : ''}
+    <dl class="facts">${c.facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>
+    <div class="next"><a href="#${c.next[0]}"><span>${c.next[1]}<br>${c.next[2]}</span></a></div>
+  </section>`);
+});
+
+main.insertAdjacentHTML('beforeend', `
+  <section class="view" id="journeys" data-kind="page" data-bg="bg-arrive" aria-label="Journeys">
+    <a class="badge" href="#home" aria-label="Back to the dial">Journeys</a>
+    <div class="hero"><h1 class="title">${three('', ['Ten','nights in','China'])}</h1></div>
+    <div class="page-body">
+      <p class="lede">Every journey moves between two quiet places and follows the same daily rhythm. Groups are never larger than twelve. First departures are in 2028.</p>
+      <ul class="rows">
+        <li><h3>Five nights</h3><p>An introduction in one place. A consultation, daily treatment and the full rhythm of the day, for guests who cannot be away longer.</p><span class="price">On request</span></li>
+        <li><h3>Ten nights</h3><p>The journey we recommend. Two places, in Jiangnan or Sichuan, with fourteen days of sleep tracking before you fly and ninety days of follow-up after.</p><span class="price">US$15,800 a guest</span></li>
+        <li><h3>Fourteen nights</h3><p>The ten-night journey with a slower start and four more days in the second place. Suited to guests crossing more time zones.</p><span class="price">On request</span></li>
+        <li><h3>Private</h3><p>The same team and method, arranged around your dates, your household and the places you would like to see.</p><span class="price">On request</span></li>
+      </ul>
+      <h2 class="h2">A day in <em><i>twelve</i></em> watches</h2>
+      <p class="lede" style="padding-top:5vh">Chinese medicine divides the day into twelve two-hour watches and gives each its own work. We set them beside what sleep science knows about the body clock, and plan every day by both.</p>
+      <ul class="watches">${WATCHES.map(w => `<li><b>${w[0]}</b><i>${w[1]}</i><span>${w[2]}</span></li>`).join('')}</ul>
+    </div>
+    <div class="pair" style="margin-top:20vh">${media('pavilion','c','-.07')}${media('lantern','d','.06')}</div>
+    <div class="next"><a href="#enquire"><span>Ask about<br>a journey</span></a></div>
+    <p class="small">Sleepanda journeys are wellness programmes. They do not diagnose or treat disease and are not a substitute for care from your own doctor. Visa rules depend on your passport; we confirm what applies to you before you book.</p>
+  </section>
+  <section class="view" id="enquire" data-kind="page" data-bg="bg-still" aria-label="Enquire">
+    <a class="badge" href="#home" aria-label="Back to the dial">Enquire</a>
+    <div class="hero" style="min-height:66vh"><h1 class="title">${three('', ['Tell us','how you','sleep'])}</h1></div>
+    <div class="page-body">
+      <p class="lede">Write a few lines about your nights and when you might travel. One of us will reply in person.</p>
+      <form id="form" novalidate>
+        <label>Your name<input name="name" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Where you live<input name="country" autocomplete="country-name"></label>
+        <label>Journey
+          <select name="journey"><option>Ten nights</option><option>Five nights</option><option>Fourteen nights</option><option>Private</option><option>Not sure yet</option></select>
+        </label>
+        <label class="wide">How you sleep now, and what you have tried<textarea name="message"></textarea></label>
+        <button class="send" type="submit">Send enquiry</button>
+        <p class="note" id="note" role="status"></p>
+      </form>
+    </div>
+    <div style="height:22vh"></div>
+  </section>`);
+
+/* ---------- background film ---------- */
+const bg = document.getElementById('bg');
+const films = {};
+function film(name){
+  if (!films[name]) {
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline','');
+    v.poster = `assets/${name}.poster.jpg`; v.preload = 'auto';
+    v.src = `assets/${name}.mp4`;
+    bg.appendChild(v); films[name] = v;
+  }
+  return films[name];
+}
+let shown = null;
+function showFilm(name){
+  if (shown === name) return;
+  const v = film(name);
+  Object.entries(films).forEach(([n, el]) => {
+    el.classList.toggle('on', n === name);
+    if (n !== name) setTimeout(() => { if (shown !== n) el.pause(); }, 1500);
+  });
+  if (!reduce) v.play().catch(() => {});
+  shown = name;
+}
+
+/* ---------- routing ---------- */
+const views = [...document.querySelectorAll('.view')];
+const navLinks = [...document.querySelectorAll('#nav a')];
+let current = null;
+function go(){
+  const id = (location.hash || '#home').slice(1);
+  const view = document.getElementById(id) && document.getElementById(id).classList.contains('view') ? document.getElementById(id) : views[0];
+  if (view === current) return;
+  closeMenu();
+  views.forEach(v => v.classList.toggle('on', v === view));
+  current = view;
+  view.scrollTop = 0;
+  document.body.dataset.kind = view.dataset.kind;
+  document.body.classList.remove('scrolled');
+  showFilm(view.dataset.bg);
+  navLinks.forEach(a => a.getAttribute('href') === '#' + view.id ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  document.title = view.id === 'home' ? 'Sleepanda | Sleep journeys in China' : `${view.getAttribute('aria-label')} | Sleepanda`;
+  requestAnimationFrame(frame);
+}
+addEventListener('hashchange', go);
+
+/* dial: preview a chapter's film on hover */
+document.querySelectorAll('.pt').forEach(a => {
+  const on = () => { if (current && current.id === 'home') showFilm(a.dataset.peek); };
+  const off = () => { if (current && current.id === 'home') showFilm('home'); };
+  a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
+  a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
+});
+
+/* ---------- menu ---------- */
+const openBtn = document.getElementById('open'), closeBtn = document.getElementById('close');
+function openMenu(){ document.body.classList.add('menu-open'); openBtn.setAttribute('aria-expanded','true'); closeBtn.focus(); }
+function closeMenu(){ if (!document.body.classList.contains('menu-open')) return; document.body.classList.remove('menu-open'); openBtn.setAttribute('aria-expanded','false'); openBtn.focus(); }
+openBtn.addEventListener('click', openMenu);
+closeBtn.addEventListener('click', closeMenu);
+document.getElementById('scrim').addEventListener('click', closeMenu);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+document.querySelectorAll('.panel a').forEach(a => a.addEventListener('click', closeMenu));
+
+/* ---------- scroll: parallax, clip playback ---------- */
+function frame(){
+  if (!current) return;
+  document.body.classList.toggle('scrolled', current.scrollTop > 30);
+  const vh = innerHeight, wide = innerWidth > 760;
+  current.querySelectorAll('.m').forEach(m => {
+    const r = m.getBoundingClientRect();
+    const near = r.bottom > -vh * .3 && r.top < vh * 1.3;
+    const v = m.querySelector('video');
+    if (v) {
+      if (near && !reduce) { if (!v.src) v.src = v.dataset.src; if (v.paused) v.play().catch(() => {}); }
+      else if (!v.paused) v.pause();
+    }
+    if (m.dataset.speed && wide && !reduce && near) {
+      const y = (r.top + r.height / 2 - vh / 2) * parseFloat(m.dataset.speed);
+      m.style.translate = `0 ${y.toFixed(1)}px`;
+    }
+  });
+}
+let ticking = false;
+const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; frame(); }); } };
+views.forEach(v => v.addEventListener('scroll', onScroll, { passive:true }));
+addEventListener('resize', onScroll);
+
+/* ---------- enquiry ---------- */
+const form = document.getElementById('form'), note = document.getElementById('note');
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(form));
+  if (!d.name.trim() || !/^\S+@\S+\.\S+$/.test(d.email)) { note.textContent = 'Add your name and a working email address so we can reply.'; return; }
+  if (FORM_ENDPOINT) {
+    try {
+      const r = await fetch(FORM_ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d) });
+      if (!r.ok) throw 0;
+      form.reset(); note.textContent = 'Enquiry sent. We will reply by email.';
+    } catch { note.textContent = `The enquiry did not send. Try again, or write to ${CONTACT_EMAIL}.`; }
+    return;
+  }
+  const body = `Name: ${d.name}\nEmail: ${d.email}\nCountry: ${d.country}\nJourney: ${d.journey}\n\n${d.message}`;
+  location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Journey enquiry')}&body=${encodeURIComponent(body)}`;
+  note.textContent = `Your mail app should now open with the enquiry ready to send. If it does not, write to ${CONTACT_EMAIL}.`;
+});
+
+go();
+setTimeout(() => document.body.classList.remove('intro'), 3200);
+</script>
+</body>
+</html>
